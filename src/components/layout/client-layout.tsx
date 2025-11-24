@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation'
 import Navbar from './navbar'
-import Footer from './footer'
 
 interface SerializedUser {
   id: string
@@ -27,10 +26,7 @@ export default function ClientLayout({ user, children }: ClientLayoutProps) {
   return (
     <>
       {!isAdminRoute && <Navbar user={user} />}
-      <main className="min-h-screen">
-        {children}
-      </main>
-      {!isAdminRoute && <Footer />}
+      {children}
     </>
   )
 }

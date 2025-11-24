@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import PropertyToggle from './property-toggle'
 import Link from 'next/link'
 import Image from 'next/image'
+import { logger } from '@/lib/logger'
 
 interface PropertyCardProps {
   property: Property
@@ -68,7 +69,7 @@ export default function PropertyCard({ property, onBook, isOwner = false }: Prop
         setIsFavorite(true)
       }
     } catch (error) {
-      console.error('Error toggling favorite:', error)
+      logger.error('Error toggling favorite', error)
     } finally {
       setIsLoading(false)
     }

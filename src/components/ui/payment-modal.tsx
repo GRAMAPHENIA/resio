@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { paymentLogger } from '@/lib/logger'
 
 interface PaymentModalProps {
   preferenceId: string
@@ -9,8 +10,7 @@ interface PaymentModalProps {
 
 export default function PaymentModal({ preferenceId, onClose }: PaymentModalProps) {
   useEffect(() => {
-    // For testing without Mercado Pago credentials
-    console.log('Mock payment modal opened with preferenceId:', preferenceId)
+    paymentLogger.debug('Mock payment modal opened', { preferenceId })
   }, [preferenceId])
 
   const handleMockPayment = () => {

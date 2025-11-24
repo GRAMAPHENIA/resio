@@ -1,4 +1,5 @@
-import { BookingWithProperty } from './booking.service'
+import { BookingWithProperty } from '@/types/database'
+import { logger } from '@/lib/logger'
 
 export interface EmailTemplate {
   to: string
@@ -263,12 +264,11 @@ Detalles:
    */
   static async sendEmail(template: EmailTemplate): Promise<boolean> {
     try {
-      // En desarrollo, solo logueamos el email
       if (process.env.NODE_ENV === 'development') {
-        console.log('📧 EMAIL SIMULADO:')
-        console.log('To:', template.to)
-        console.log('Subject:', template.subject)
-        console.log('Text:', template.text)
+        logger.info('Email simulated in development', {
+          to: template.to,
+          subject: template.subject
+        });
         return true
       }
 
@@ -295,7 +295,7 @@ Detalles:
 
       return true
     } catch (error) {
-      console.error('Error sending email:', error)
+      logger.error('Error sending email', error);
       return false
     }
   }

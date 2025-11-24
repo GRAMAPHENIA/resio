@@ -1,7 +1,11 @@
 import { createClient } from '@/lib/supabase/client'
 import { Booking, Property } from '@/types/database'
+import { logger } from '@/lib/logger'
 
 /**
+ * @deprecated These utilities are being replaced by Clean Architecture
+ * Use Container.getBookingService() or AvailabilityService instead
+ * 
  * Verifica si una propiedad está disponible en un rango de fechas
  */
 export async function checkPropertyAvailability(
@@ -18,7 +22,7 @@ export async function checkPropertyAvailability(
   })
   
   if (error) {
-    console.error('Error checking availability:', error)
+    logger.error('Error checking availability', error)
     return false
   }
   
@@ -42,7 +46,7 @@ export async function getMonthlyBookings(
   })
   
   if (error) {
-    console.error('Error fetching monthly bookings:', error)
+    logger.error('Error fetching monthly bookings', error)
     return []
   }
   
@@ -64,7 +68,7 @@ export async function getBookingsWithProperties(): Promise<(Booking & { property
     .order('start_date', { ascending: true })
   
   if (error) {
-    console.error('Error fetching bookings with properties:', error)
+    logger.error('Error fetching bookings with properties', error)
     return []
   }
   
@@ -95,7 +99,7 @@ export async function createBooking(bookingData: Omit<Booking, 'id' | 'created_a
     .single()
   
   if (error) {
-    console.error('Error creating booking:', error)
+    logger.error('Error creating booking', error)
     throw error
   }
   
@@ -125,7 +129,7 @@ export async function updateBookingStatus(
     .single()
   
   if (error) {
-    console.error('Error updating booking status:', error)
+    logger.error('Error updating booking status', error)
     throw error
   }
   
@@ -146,7 +150,7 @@ export async function getOccupiedDates(propertyId: string): Promise<{ start: str
     .order('start_date')
   
   if (error) {
-    console.error('Error fetching occupied dates:', error)
+    logger.error('Error fetching occupied dates', error)
     return []
   }
   
@@ -169,7 +173,7 @@ export async function getPropertyBookingStats(propertyId: string) {
     .single()
   
   if (error) {
-    console.error('Error fetching booking stats:', error)
+    logger.error('Error fetching booking stats', error)
     return null
   }
   
@@ -192,7 +196,7 @@ export async function getUpcomingBookings(limit: number = 10): Promise<Booking[]
     .limit(limit)
   
   if (error) {
-    console.error('Error fetching upcoming bookings:', error)
+    logger.error('Error fetching upcoming bookings', error)
     return []
   }
   

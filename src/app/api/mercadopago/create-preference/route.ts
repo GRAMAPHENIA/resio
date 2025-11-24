@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { MercadoPagoService } from '@/services/mercadopago.service'
 import { BookingService } from '@/services/booking.service'
+import { paymentLogger } from '@/lib/logger'
 
 export async function POST(request: NextRequest) {
   try {
@@ -101,12 +102,12 @@ export async function POST(request: NextRequest) {
     }
     globalAny.tempBookings.set(tempBookingId, tempBookingData)
 
-    console.log('🔍 DEBUG: Preferencia de MercadoPago creada:', {
+    paymentLogger.info('MercadoPago preference created', {
       tempBookingId,
       preference_id: preference.id,
       amount,
       property_name
-    })
+    });
 
     return NextResponse.json({
       temp_booking_id: tempBookingId,
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Error creating preference:', error)
+    paymentLogger.error('Error creating preference', error);
     return NextResponse.json(
       { error: 'Error interno del servidor' },
       { status: 500 }

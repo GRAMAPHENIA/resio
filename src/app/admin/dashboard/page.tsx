@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Property, Booking } from '@/types/database'
+import { Property, Booking, BookingWithProperty } from '@/types/database'
 import { Home, Users, Calendar, TrendingUp, LogOut, Plus, Eye, EyeOff, Trash2, X, Menu, ChevronLeft, BookOpen, CheckCircle, MessageCircle, MapPin } from 'lucide-react'
 import AdminGuard from '@/components/admin/AdminGuard'
 import BookingCalendar from '@/components/admin/BookingCalendar'
 import Spinner from '@/components/ui/spinner'
 import Logo from '@/components/ui/logo'
 import Link from 'next/link'
-import { BookingService, BookingWithProperty } from '@/services/booking.service'
 
 type TabType = 'overview' | 'properties' | 'bookings' | 'pending-bookings' | 'confirmed-bookings' | 'calendar'
 
@@ -65,9 +64,14 @@ export default function AdminDashboard() {
         console.error('Error fetching bookings:', bookingsError)
       }
 
-      // Obtener reservas pendientes y confirmadas
-      const pendingBookingsData = await BookingService.getPendingBookings()
-      const confirmedBookingsData = await BookingService.getConfirmedBookings()
+      // Obtener reservas pendientes y confirmadas via API Routes
+      const pendingResponse = await fetch('/api/admin/bookings/pending');
+      const pendingData = await pendingResponse.json();
+      const pendingBookingsData = pendingData.success ? pendingData.data : [];
+
+      const confirmedResponse = await fetch('/api/admin/bookings/confirmed');
+      const confirmedData = await confirmedResponse.json();
+      const confirmedBookingsData = confirmedData.success ? confirmedData.data : [];
 
       // Calcular estadísticas
       const totalProperties = propertiesData?.length || 0
@@ -168,19 +172,32 @@ export default function AdminDashboard() {
     if (!bookingToConfirm) return
 
     try {
-      await BookingService.confirmBooking(bookingToConfirm.id)
-      setNotification({
-        message: 'Reserva confirmada exitosamente',
-        type: 'success'
-      })
-      setTimeout(() => setNotification(null), 3000)
-      closeConfirmModal()
+      const response = await fetch('/api/admin/bookings/confirm', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ bookingId: bookingToConfirm.id }),
+      });
 
-      // Recargar datos inmediatamente para asegurar consistencia
-      await fetchData()
+      const data = await response.json();
 
-      // Cambiar automáticamente a la pestaña de confirmadas para mostrar el resultado
-      setActiveTab('confirmed-bookings')
+      if (data.success) {
+        setNotification({
+          message: 'Reserva confirmada exitosamente',
+          type: 'success'
+        })
+        setTimeout(() => setNotification(null), 3000)
+        closeConfirmModal()
+
+        // Recargar datos inmediatamente para asegurar consistencia
+        await fetchData()
+
+        // Cambiar automáticamente a la pestaña de confirmadas para mostrar el resultado
+        setActiveTab('confirmed-bookings')
+      } else {
+        throw new Error(data.error || 'Error al confirmar la reserva');
+      }
     } catch (error) {
       console.error('Error confirming booking:', error)
       setNotification({
@@ -797,136 +814,6 @@ export default function AdminDashboard() {
             )}
           </div>
         </div>
-
-        {/* Property Calendar Modal */}
-        {selectedProperty && activeTab === 'properties' && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-neutral-900 border border-neutral-800 p-6 max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h2 className="text-xl font-semibold text-foreground">
-                    Calendario de Reservas - {selectedProperty.name}
-                  </h2>
-                  <div className="text-sm text-neutral-400 mt-1">
-                    <p>Ubicación: {selectedProperty.location} | Precio: ${selectedProperty.price_per_night.toLocaleString()}/noche</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setSelectedProperty(null)}
-                  className="p-2 hover:bg-neutral-800 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <BookingCalendar
-                bookings={bookings}
-                propertyId={selectedProperty.id}
-              />
-
-              <div className="mt-6 bg-neutral-800 p-4">
-                <h3 className="text-lg font-medium text-foreground mb-4">Reservas Confirmadas</h3>
-                <div className="grid gap-3 max-h-60 overflow-y-auto">
-                  {bookings
-                    .filter(b => b.property_id === selectedProperty.id && b.status === 'paid')
-                    .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())
-                    .map((booking) => (
-                      <div key={booking.id} className="bg-neutral-700 p-3 border border-neutral-600 flex justify-between items-center">
-                        <div>
-                          <div className="font-medium text-foreground">{booking.user_name}</div>
-                          <div className="text-sm text-neutral-400">{booking.user_email}</div>
-                          <div className="text-sm text-neutral-300 mt-1">
-                            {new Date(booking.start_date).toLocaleDateString('es-ES')} - {new Date(booking.end_date).toLocaleDateString('es-ES')}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-medium text-green-400">${booking.amount.toLocaleString()}</div>
-                          <div className="text-xs text-green-300">Confirmado</div>
-                        </div>
-                      </div>
-                    ))}
-                  {bookings.filter(b => b.property_id === selectedProperty.id && b.status === 'paid').length === 0 && (
-                    <div className="text-center py-8 text-neutral-400">
-                      No hay reservas confirmadas para esta propiedad
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Confirm Booking Modal */}
-        {confirmModalOpen && bookingToConfirm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-neutral-900 border border-neutral-800 p-6 max-w-md w-full">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold text-foreground">Confirmar Reserva</h3>
-                <button
-                  onClick={closeConfirmModal}
-                  className="p-1 hover:bg-neutral-800 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-neutral-400 mb-1">Propiedad</p>
-                  <p className="font-medium text-foreground">{bookingToConfirm.property.name}</p>
-                  <p className="text-sm text-neutral-300">{bookingToConfirm.property.location}</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-neutral-400">Cliente</p>
-                    <p className="font-medium text-foreground">{bookingToConfirm.user_name}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-neutral-400">Monto</p>
-                    <p className="font-medium text-foreground">${bookingToConfirm.amount.toLocaleString()}</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-neutral-400">Check-in</p>
-                    <p className="font-medium text-foreground">
-                      {new Date(bookingToConfirm.start_date).toLocaleDateString('es-ES')}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-neutral-400">Check-out</p>
-                    <p className="font-medium text-foreground">
-                      {new Date(bookingToConfirm.end_date).toLocaleDateString('es-ES')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-yellow-900/20 border border-yellow-700 p-3">
-                  <p className="text-sm text-yellow-300">
-                    ¿Estás seguro de que quieres confirmar esta reserva? Esta acción no se puede deshacer.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  onClick={closeConfirmModal}
-                  className="flex-1 px-4 py-2 bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={confirmBooking}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 transition-colors"
-                >
-                  Confirmar Reserva
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </AdminGuard>
   )

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { SupabaseClient } from '@supabase/supabase-js';
 import { Booking } from '../../domain/entities/Booking';
 import { BookingRepository } from '../../domain/repositories/BookingRepository';
 import { BookingStatus } from '../../domain/value-objects/BookingStatus';
@@ -23,7 +24,11 @@ interface BookingRow {
 }
 
 export class SupabaseBookingRepository implements BookingRepository {
-  private readonly supabase = createClient();
+  private readonly supabase: SupabaseClient;
+
+  constructor(supabaseClient?: SupabaseClient) {
+    this.supabase = supabaseClient || createClient();
+  }
 
   public async findById(id: string): Promise<Booking | null> {
     const { data, error } = await this.supabase
@@ -96,8 +101,8 @@ export class SupabaseBookingRepository implements BookingRepository {
   }
 
   public async findConflicting(
-    propertyId: string, 
-    dateRange: DateRange, 
+    propertyId: string,
+    dateRange: DateRange,
     excludeId?: string
   ): Promise<Booking[]> {
     const { startDate, endDate } = dateRange.toISOStrings();

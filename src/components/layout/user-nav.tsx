@@ -22,7 +22,7 @@ export default function UserNav() {
       router.push('/')
       router.refresh()
     } catch (error) {
-      console.error('Error al cerrar sesión:', error)
+      // Error already logged in AuthService
     } finally {
       setIsLoggingOut(false)
       setIsDropdownOpen(false)

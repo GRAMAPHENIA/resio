@@ -9,6 +9,7 @@ import { Property } from '@/types/database'
 import { generateSlug } from '@/utils/slug'
 import { useFavorites } from '@/hooks/useFavorites'
 import Spinner from '@/components/ui/spinner'
+import { logger } from '@/lib/logger'
 
 export default function FavoritosPage() {
   const [favoriteProperties, setFavoriteProperties] = useState<Property[]>([])
@@ -48,11 +49,11 @@ export default function FavoritosPage() {
           
           setFavoriteProperties(orderedProperties)
         } else {
-          console.error('Error fetching properties:', error)
+          logger.error('Error fetching favorite properties', error)
           setFavoriteProperties([])
         }
       } catch (error) {
-        console.error('Error loading favorites:', error)
+        logger.error('Error loading favorites', error)
         setFavoriteProperties([])
       } finally {
         setLoading(false)

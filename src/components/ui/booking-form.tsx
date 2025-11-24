@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Property, Booking } from '@/types/database'
 import { Calendar, X } from 'lucide-react'
+import { bookingLogger } from '@/lib/logger'
 
 interface BookingFormProps {
   property: Property
@@ -104,9 +105,10 @@ export default function BookingForm({ property, onClose, onSuccess }: BookingFor
       if (!response.ok) throw new Error('Error creating payment preference')
 
       const { preferenceId } = await response.json()
+      bookingLogger.info('Booking preference created', { preferenceId })
       onSuccess(preferenceId)
     } catch (error) {
-      console.error('Error creating booking:', error)
+      bookingLogger.error('Error creating booking', error)
       alert('Error al crear la reserva. Por favor intenta nuevamente.')
     } finally {
       setIsLoading(false)

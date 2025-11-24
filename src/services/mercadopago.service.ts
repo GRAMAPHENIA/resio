@@ -1,6 +1,6 @@
 import { MercadoPagoConfig, Preference, Payment } from 'mercadopago'
+import { paymentLogger } from '@/lib/logger'
 
-// Configurar MercadoPago
 const client = new MercadoPagoConfig({
   accessToken: process.env.MP_ACCESS_TOKEN!,
   options: { timeout: 5000 }
@@ -84,7 +84,7 @@ export class MercadoPagoService {
         sandbox_init_point: response.sandbox_init_point!
       }
     } catch (error) {
-      console.error('Error creating MercadoPago preference:', error)
+      paymentLogger.error('Error creating MercadoPago preference', error);
       throw new Error('Error al crear la preferencia de pago')
     }
   }
@@ -112,7 +112,7 @@ export class MercadoPagoService {
         }
       }
     } catch (error) {
-      console.error('Error getting payment details:', error)
+      paymentLogger.error('Error getting payment details', error);
       return null
     }
   }
@@ -129,7 +129,7 @@ export class MercadoPagoService {
         paymentDetails.external_reference === expectedReference
       )
     } catch (error) {
-      console.error('Error verifying payment:', error)
+      paymentLogger.error('Error verifying payment', error);
       return false
     }
   }

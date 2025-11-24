@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { Search, Home } from 'lucide-react'
+import { logger } from '@/lib/logger'
 
 export default async function ExplorarPropiedadesPage() {
   const supabase = await createClient()
@@ -11,7 +12,7 @@ export default async function ExplorarPropiedadesPage() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching properties:', error.message || error)
+    logger.error('Error fetching available properties', error)
   }
 
   return (

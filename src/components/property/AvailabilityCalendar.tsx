@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { logger } from '@/lib/logger'
 
 interface AvailabilityCalendarProps {
   propertyId: string
@@ -46,9 +47,10 @@ export default function AvailabilityCalendar({ propertyId }: AvailabilityCalenda
 
       if (!error && data) {
         setBookings(data)
+        logger.debug('Bookings fetched for availability calendar', { count: data.length, propertyId })
       }
     } catch (error) {
-      console.error('Error fetching bookings:', error)
+      logger.error('Error fetching bookings for availability calendar', error)
     } finally {
       setLoading(false)
     }

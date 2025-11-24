@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react'
 import { Container } from '@/infrastructure/container/Container'
+import { bookingLogger } from '@/lib/logger'
 
 async function BookingDetailContent({ params }: { params: { id: string } }) {
   let booking = null
@@ -30,7 +31,7 @@ async function BookingDetailContent({ params }: { params: { id: string } }) {
     booking = result.booking
     property = result.property
   } catch (error) {
-    console.error('Error fetching booking:', error)
+    bookingLogger.error('Error fetching booking detail', error)
   }
 
   if (!booking || !property) {

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { SupabaseClient } from '@supabase/supabase-js';
 import { Property } from '../../domain/entities/Property';
 import { PropertyRepository } from '../../domain/repositories/PropertyRepository';
 
@@ -20,7 +21,11 @@ interface PropertyRow {
 }
 
 export class SupabasePropertyRepository implements PropertyRepository {
-  private readonly supabase = createClient();
+  private readonly supabase: SupabaseClient;
+
+  constructor(supabaseClient?: SupabaseClient) {
+    this.supabase = supabaseClient || createClient();
+  }
 
   public async findById(id: string): Promise<Property | null> {
     const { data, error } = await this.supabase

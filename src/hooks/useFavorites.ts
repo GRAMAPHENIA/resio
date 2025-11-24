@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { logger } from '@/lib/logger'
 
 export function useFavorites() {
   const [favorites, setFavorites] = useState<string[]>([])
@@ -13,8 +14,9 @@ export function useFavorites() {
         const storedFavorites = localStorage.getItem('favorites')
         const parsedFavorites = storedFavorites ? JSON.parse(storedFavorites) : []
         setFavorites(Array.isArray(parsedFavorites) ? parsedFavorites : [])
+        logger.debug('Favorites loaded', { count: parsedFavorites.length })
       } catch (error) {
-        console.error('Error loading favorites:', error)
+        logger.error('Error loading favorites', error)
         setFavorites([])
       }
     }
@@ -31,8 +33,9 @@ export function useFavorites() {
         window.dispatchEvent(new CustomEvent('favoritesChanged', { 
           detail: { favorites: newFavorites } 
         }))
+        logger.debug('Favorites saved', { count: newFavorites.length })
       } catch (error) {
-        console.error('Error saving favorites:', error)
+        logger.error('Error saving favorites', error)
       }
     }
   }, [])

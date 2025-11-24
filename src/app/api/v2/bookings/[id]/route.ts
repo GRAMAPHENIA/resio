@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Container } from '@/infrastructure/container/Container';
+import { apiLogger } from '@/lib/logger';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     });
 
   } catch (error) {
-    console.error('Error getting booking:', error);
+    apiLogger.error('Error getting booking by ID via API v2', error);
     
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     
@@ -129,7 +130,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }, { status: 400 });
 
   } catch (error) {
-    console.error('Error updating booking:', error);
+    apiLogger.error('Error updating booking via API v2', error);
     
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     

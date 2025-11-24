@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Plus, ArrowLeft, Save, Upload, X } from 'lucide-react'
 import Image from 'next/image'
 import { generateSlug } from '@/utils/slug'
+import { logger } from '@/lib/logger'
 
 export default function AddPropertyForm() {
   const [isLoading, setIsLoading] = useState(false)
@@ -42,7 +43,7 @@ export default function AddPropertyForm() {
         })
 
       if (uploadError) {
-        console.error('Error uploading image:', uploadError)
+        logger.error('Error uploading image', uploadError)
         alert(`Error al subir imagen: ${uploadError.message}`)
         continue
       }
@@ -117,7 +118,7 @@ export default function AddPropertyForm() {
       }
     } catch (error: unknown) {
       const err = error as Error
-      console.error('Error:', error)
+      logger.error('Error creating property', error)
       alert(`Error al crear la propiedad: ${err.message || 'Error desconocido'}`)
     } finally {
       setIsLoading(false)

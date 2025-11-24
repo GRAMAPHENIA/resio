@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { Calendar, MapPin, DollarSign } from 'lucide-react'
 import Link from 'next/link'
 import { Booking } from '@/types/database'
+import { bookingLogger } from '@/lib/logger'
 
 export default function MisReservasPage() {
   const [bookings, setBookings] = useState<(Booking & { properties?: { name?: string; location?: string } })[]>([])
@@ -28,17 +29,17 @@ export default function MisReservasPage() {
             )
           `)
           .eq('user_email', user.email)
-          .eq('status', 'paid') // Solo reservas pagadas
+          .eq('status', 'paid')
           .order('created_at', { ascending: false })
 
         if (error) {
-          console.error('Error fetching bookings:', error)
+          bookingLogger.error('Error fetching user bookings', error)
           return
         }
 
         setBookings(bookings || [])
       } catch (error) {
-        console.error('Error:', error)
+        bookingLogger.error('Error in fetchUserBookings', error)
       } finally {
         setLoading(false)
       }

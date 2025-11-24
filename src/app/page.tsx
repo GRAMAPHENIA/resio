@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Home, MapPin, Bed, Bath, Square } from "lucide-react"
 import FavoriteButton from '@/components/ui/favorite-button'
 import { generateSlug } from '@/utils/slug'
+import { logger } from '@/lib/logger'
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -15,7 +16,7 @@ export default async function HomePage() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching properties:', error.message || error)
+    logger.error('Error fetching properties for home page', error)
   }
 
   return (
@@ -206,7 +207,7 @@ export default async function HomePage() {
                   href="/admin"
                   className="text-neutral-600 hover:text-neutral-500 transition-colors"
                 >
-                  v0.2.0
+                  v0.3.0
                 </Link>
               </div>
             </div>

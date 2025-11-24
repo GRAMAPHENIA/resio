@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { Heart, Calendar, MapPin, Users, Bath, Square } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { logger } from '@/lib/logger'
 
 interface PropertyCardProps {
   property: Property
@@ -63,9 +64,10 @@ export default function PropertyCard({ property, onBook }: PropertyCardProps) {
             property_id: property.id
           })
         setIsFavorite(true)
+        logger.info('Favorite toggled', { propertyId: property.id, isFavorite: !isFavorite })
       }
     } catch (error) {
-      console.error('Error toggling favorite:', error)
+      logger.error('Error toggling favorite', error)
     } finally {
       setIsLoading(false)
     }

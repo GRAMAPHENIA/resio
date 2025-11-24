@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, Calendar, Users, DollarSign } from 'lucide-react'
 import { CalendarEvent } from '@/services/calendar.service'
+import { logger } from '@/lib/logger'
 
 interface BookingCalendarProps {
   propertyId?: string
@@ -70,8 +71,9 @@ export default function BookingCalendar({ propertyId, onEventClick }: BookingCal
         pendingBookings: 0,
         totalRevenue: 0
       })
+      logger.debug('Calendar data fetched', { eventsCount: eventsData.events?.length || 0, stats: statsData.stats })
     } catch (error) {
-      console.error('Error fetching calendar data:', error)
+      logger.error('Error fetching calendar data', error)
     } finally {
       setLoading(false)
     }

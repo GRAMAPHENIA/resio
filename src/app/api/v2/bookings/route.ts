@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Container } from '@/infrastructure/container/Container';
 import { CreateBookingRequest } from '@/application/booking/CreateBookingUseCase';
+import { apiLogger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error creating booking:', error);
+    apiLogger.error('Error creating booking via API v2', error);
     
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     
@@ -121,7 +122,7 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error getting bookings:', error);
+    apiLogger.error('Error getting bookings via API v2', error);
     
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     

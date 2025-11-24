@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import PropertyCard from '@/components/properties/property-card'
 import Link from 'next/link'
 import { Plus, Home } from 'lucide-react'
+import { logger } from '@/lib/logger'
 
 export default async function PropertiesPage() {
   const supabase = await createClient()
@@ -19,7 +20,7 @@ export default async function PropertiesPage() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching properties:', error.message || error)
+    logger.error('Error fetching user properties', error)
   }
 
   return (

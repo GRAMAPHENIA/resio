@@ -3,6 +3,16 @@
 import { useState } from 'react'
 import { Property } from '@/types/database'
 
+/**
+ * @deprecated This component is being replaced by BookingFormV2
+ * 
+ * Migration Guide:
+ * - Use: import BookingFormV2 from '@/presentation/components/booking/BookingFormV2'
+ * - BookingFormV2 uses Clean Architecture and provides better error handling
+ * - API: Same props interface, drop-in replacement
+ * 
+ * This component will be removed in version 1.0.0
+ */
 interface BookingFormProps {
   property: Property
 }

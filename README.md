@@ -1,158 +1,65 @@
-# RE/SIO - Plataforma de Alquiler de Propiedades
+# RE/SIO - Plataforma de Alojamiento
 
-Una aplicación minimalista para gestionar propiedades en alquiler, construida con Next.js 15, Supabase y Tailwind CSS.
+Plataforma moderna de gestión de reservas y alojamientos, construida con arquitectura modular y escalable.
 
-## Características
+## 🚀 Tech Stack
 
-- ✅ Autenticación completa con Google OAuth
-- ✅ Gestión de propiedades (CRUD)
-- ✅ Dashboard de usuario
-- ✅ Diseño minimalista sin bordes redondeados
-- ✅ Paleta de colores limitada (gris oscuro + blanco marfil)
-- ✅ Responsive design
+*   **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+*   **Lenguaje:** [TypeScript](https://www.typescriptlang.org/)
+*   **Base de Datos:** [Supabase](https://supabase.com/) (PostgreSQL)
+*   **Estilos:** [Tailwind CSS](https://tailwindcss.com/)
+*   **Pagos:** MercadoPago SDK
+*   **Arquitectura:** Clean Architecture (Domain-Driven Design)
 
-## Configuración
+## 🛠️ Instalación y Configuración
 
-### 1. Configurar Supabase
+### 1. Prerrequisitos
+*   Node.js 18+
+*   pnpm (recomendado) o npm
 
-1. Ve a [Supabase](https://supabase.com) y crea un nuevo proyecto
-2. En el SQL Editor, ejecuta el contenido del archivo `supabase-schema.sql`
-3. Ve a Authentication > Providers y configura Google OAuth:
-   - Habilita Google provider
-   - Agrega tu Client ID y Client Secret de Google
-   - Configura la URL de redirección: `https://tu-proyecto.supabase.co/auth/v1/callback`
-
-### 2. Configurar Google OAuth
-
-1. Ve a [Google Cloud Console](https://console.cloud.google.com)
-2. Crea un nuevo proyecto o selecciona uno existente
-3. Habilita la Google+ API
-4. Ve a Credentials y crea OAuth 2.0 Client IDs
-5. Agrega las URLs autorizadas:
-   - `http://localhost:3000` (desarrollo)
-   - `https://tu-dominio.vercel.app` (producción)
-6. Agrega las URLs de redirección:
-   - `https://tu-proyecto.supabase.co/auth/v1/callback`
-
-### 3. Configurar MercadoPago
-
-Sigue las instrucciones en `MERCADOPAGO-CONFIG.md` para obtener tus credenciales.
-
-### 4. Variables de Entorno
-
-Actualiza tu archivo `.env.local`:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=tu_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
-
-# MercadoPago
-MP_ACCESS_TOKEN=TEST-tu_access_token
-NEXT_PUBLIC_MP_PUBLIC_KEY=TEST-tu_public_key
-
-# Site URL
-NEXT_PUBLIC_SITE_URL=https://tu-dominio.vercel.app
-```
-
-### 5. Instalar Dependencias
-
+### 2. Clonar e Instalar
 ```bash
+git clone <repo-url>
+cd resio-alojamientos
 pnpm install
 ```
 
-### 6. Ejecutar en Desarrollo
+### 3. Variables de Entorno
+Crea un archivo `.env.local` en la raíz del proyecto basándote en `.env.example` (si existe) o con las siguientes variables:
 
+```env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key # Solo para uso en servidor
+
+# MercadoPago
+NEXT_PUBLIC_MP_PUBLIC_KEY=your_mp_public_key
+MP_ACCESS_TOKEN=your_mp_access_token
+```
+> Para más detalles sobre la configuración de base de datos, ver [docs/DATABASE_SETUP.md](docs/DATABASE_SETUP.md).
+
+### 4. Ejecutar en Desarrollo
 ```bash
 pnpm dev
 ```
+La aplicación estará disponible en `http://localhost:3000`.
 
-## Estructura del Proyecto
+## 📂 Estructura del Proyecto
 
-```
-src/
-├── app/                           # App Router de Next.js
-│   ├── auth/callback/             # Callback de OAuth
-│   ├── registro/                  # Página de registro
-│   ├── ingresar/                  # Página de login
-│   ├── bienvenida/                # Página de bienvenida
-│   ├── tablero/                   # Tablero principal
-│   ├── propiedades/               # Gestión de propiedades
-│   │   ├── page.tsx               # Lista de propiedades
-│   │   └── agregar/               # Agregar propiedad
-│   ├── page.tsx                   # Página de inicio pública
-│   └── layout.tsx                 # Layout principal
-├── components/                    # Componentes reutilizables
-│   ├── auth/                      # Componentes de autenticación
-│   ├── layout/                    # Layout y navegación
-│   ├── properties/                # Componentes de propiedades
-│   └── ui/                        # Componentes de UI básicos
-├── services/                      # Servicios de negocio
-│   └── auth.service.ts            # Servicio de autenticación
-├── hooks/                         # Hooks personalizados
-│   └── useAuth.ts                 # Hook de autenticación
-├── lib/                           # Utilidades y configuración
-│   └── supabase/                  # Cliente de Supabase
-├── utils/                         # Utilidades generales
-│   └── validation.ts              # Validaciones
-├── constants/                     # Constantes de la aplicación
-│   └── routes.ts                  # Rutas de la aplicación
-└── types/                         # Tipos de TypeScript
-    └── database.ts                # Tipos de base de datos
-```
+El proyecto sigue una estructura estricta de **Clean Architecture**. Para entender dónde ubicar tu código, consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Funcionalidades Implementadas
+*   `src/domain`: Reglas de negocio puras.
+*   `src/application`: Casos de uso de la aplicación.
+*   `src/infrastructure`: Implementaciones externas (DB, APIs).
+*   `src/presentation`: Componentes React y Hooks.
 
-### Autenticación
-- Login con Google OAuth
-- Middleware para proteger rutas
-- Logout automático
-- Gestión de sesiones
+## 🤝 Contribución
 
-### Propiedades
-- Agregar nuevas propiedades
-- Listar propiedades del usuario
-- Explorar propiedades disponibles
-- Formulario completo con validación
-- Cards de propiedades con información básica
-- Página de detalle con formulario de reserva
+Por favor, asegúrate de leer `docs/ARCHITECTURE.md` antes de contribuir.
+*   No usar "Barrel Files" (`index.ts` exports).
+*   Respetar los principios SOLID.
+*   Mantener la separación de capas.
 
-### Reservas y Pagos
-- Sistema completo de reservas
-- Integración con MercadoPago
-- Verificación de disponibilidad
-- Gestión de estados de pago
-- Páginas de resultado de pago
-- Dashboard de reservas del usuario
-
-### UI/UX
-- Diseño minimalista
-- Logo RE/SIO personalizado
-- Navegación intuitiva
-- Responsive design
-
-## Próximos Pasos
-
-- [ ] Subida de imágenes para propiedades
-- [x] Sistema de reservas
-- [x] Integración con MercadoPago
-- [ ] Búsqueda y filtros
-- [ ] Perfil de usuario
-- [ ] Notificaciones por email
-- [ ] Dashboard de analytics
-
-## Tecnologías
-
-- **Frontend**: Next.js 15, React 19, TypeScript
-- **Styling**: Tailwind CSS 4
-- **Icons**: Lucide React
-- **Backend**: Supabase (PostgreSQL)
-- **Autenticación**: Supabase Auth + Google OAuth
-- **Deployment**: Vercel
-
-## Deploy
-
-La aplicación está configurada para desplegarse automáticamente en Vercel. Solo conecta tu repositorio de GitHub y Vercel se encargará del resto.
-
-Asegúrate de configurar las variables de entorno en Vercel:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+## 📄 Licencia
+Privado - Todos los derechos reservados.

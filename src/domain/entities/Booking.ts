@@ -88,4 +88,19 @@ export class Booking {
       new Date()
     );
   }
+
+  public confirm(): Booking {
+    return new Booking(
+      this.id,
+      this.propertyId,
+      this.contactInfo,
+      this.dateRange,
+      this.amount,
+      BookingStatus.paid(),
+      this.paymentId || 'MANUAL_CONFIRMATION',
+      this.userId,
+      this.createdAt,
+      new Date()
+    );
+  }
 }

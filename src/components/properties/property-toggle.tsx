@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { logger } from '@/lib/logger'
 
 interface PropertyToggleProps {
   propertyId: string
@@ -23,9 +24,12 @@ export default function PropertyToggle({ propertyId, initialAvailable }: Propert
 
       if (!error) {
         setAvailable(!available)
+        logger.info('Property availability toggled', { propertyId, available: !available })
+      } else {
+        logger.error('Error updating property availability', error)
       }
     } catch (error) {
-      console.error('Error updating property:', error)
+      logger.error('Error updating property', error)
     } finally {
       setLoading(false)
     }

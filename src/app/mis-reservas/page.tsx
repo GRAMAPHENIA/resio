@@ -33,7 +33,7 @@ export default function MisReservasPage() {
       setBookings(userBookings)
       setSearched(true)
     } catch (err) {
-      console.error('Error loading user bookings:', err)
+      // Error already logged in useBooking hook
     }
   }, [user?.email, user?.id, getUserBookings])
 

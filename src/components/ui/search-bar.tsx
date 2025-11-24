@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Property } from '@/types/database'
+import { logger } from '@/lib/logger'
 
 interface SearchBarProps {
   onResults: (properties: Property[]) => void
@@ -26,9 +27,10 @@ export default function SearchBar({ onResults }: SearchBarProps) {
         .or(`name.ilike.%${query}%,location.ilike.%${query}%`)
 
       if (error) throw error
+      logger.info('Properties search completed', { count: data?.length || 0, query })
       onResults(data || [])
     } catch (error) {
-      console.error('Error searching properties:', error)
+      logger.error('Error searching properties', error)
       onResults([])
     } finally {
       setIsLoading(false)

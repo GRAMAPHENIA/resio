@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
+import { logger } from '@/lib/logger'
 
 export interface CalendarEvent {
   id: string
@@ -27,6 +28,7 @@ export class CalendarService {
    * Obtener eventos del calendario para una propiedad específica
    */
   static async getPropertyCalendar(propertyId: string, startDate?: string, endDate?: string): Promise<CalendarEvent[]> {
+    logger.info('Fetching property calendar', { propertyId, startDate, endDate });
     let query = this.supabase
       .from('bookings')
       .select(`
@@ -54,9 +56,11 @@ export class CalendarService {
     const { data, error } = await query.order('start_date', { ascending: true })
 
     if (error) {
+      logger.error('Error fetching property calendar', error);
       throw new Error(`Error al obtener el calendario: ${error.message}`)
     }
 
+    logger.info('Property calendar fetched', { count: data.length });
     return data.map(booking => ({
       id: booking.id,
       title: `Reserva - ${booking.user_name}`,
@@ -76,6 +80,7 @@ export class CalendarService {
    * Obtener todos los eventos del calendario para el dashboard del propietario
    */
   static async getAllBookingsCalendar(startDate?: string, endDate?: string): Promise<CalendarEvent[]> {
+    logger.info('Fetching all bookings calendar', { startDate, endDate });
     let query = this.supabase
       .from('bookings')
       .select(`
@@ -103,9 +108,11 @@ export class CalendarService {
     const { data, error } = await query.order('start_date', { ascending: true })
 
     if (error) {
+      logger.error('Error fetching all bookings calendar', error);
       throw new Error(`Error al obtener el calendario: ${error.message}`)
     }
 
+    logger.info('All bookings calendar fetched', { count: data.length });
     return data.map(booking => ({
       id: booking.id,
       title: `${(booking.property as { name?: string })?.name || 'Propiedad'} - ${booking.user_name}`,
@@ -126,24 +133,29 @@ export class CalendarService {
    * Solo considera reservas PAGADAS como ocupadas
    */
   static async checkAvailability(propertyId: string, startDate: string, endDate: string): Promise<boolean> {
+    logger.info('Checking availability', { propertyId, startDate, endDate });
     const { data, error } = await this.supabase
       .from('bookings')
       .select('id')
       .eq('property_id', propertyId)
-      .eq('status', 'paid') // Solo reservas pagadas bloquean disponibilidad
+      .eq('status', 'paid')
       .or(`start_date.lte.${endDate},end_date.gte.${startDate}`)
 
     if (error) {
+      logger.error('Error checking availability', error);
       throw new Error(`Error al verificar disponibilidad: ${error.message}`)
     }
 
-    return data.length === 0
+    const available = data.length === 0;
+    logger.info('Availability checked', { available, conflictingBookings: data.length });
+    return available
   }
 
   /**
    * Obtener disponibilidad día por día para un mes específico
    */
   static async getMonthAvailability(propertyId: string, year: number, month: number): Promise<AvailabilityCheck[]> {
+    logger.info('Fetching month availability', { propertyId, year, month });
     const startDate = new Date(year, month - 1, 1).toISOString().split('T')[0]
     const endDate = new Date(year, month, 0).toISOString().split('T')[0]
 
@@ -151,11 +163,12 @@ export class CalendarService {
       .from('bookings')
       .select('id, start_date, end_date, status')
       .eq('property_id', propertyId)
-      .eq('status', 'paid') // Solo reservas pagadas bloquean disponibilidad
+      .eq('status', 'paid')
       .gte('start_date', startDate)
       .lte('end_date', endDate)
 
     if (error) {
+      logger.error('Error fetching month availability', error);
       throw new Error(`Error al obtener disponibilidad: ${error.message}`)
     }
 
@@ -178,6 +191,7 @@ export class CalendarService {
       })
     }
 
+    logger.info('Month availability calculated', { daysInMonth, availableDays: availability.filter(a => a.available).length });
     return availability
   }
 
@@ -185,6 +199,7 @@ export class CalendarService {
    * Obtener estadísticas de ocupación
    */
   static async getOccupancyStats(propertyId?: string, startDate?: string, endDate?: string) {
+    logger.info('Fetching occupancy stats', { propertyId, startDate, endDate });
     let query = this.supabase
       .from('bookings')
       .select('id, start_date, end_date, amount, status')
@@ -205,6 +220,7 @@ export class CalendarService {
     const { data: bookings, error } = await query
 
     if (error) {
+      logger.error('Error fetching occupancy stats', error);
       throw new Error(`Error al obtener estadísticas: ${error.message}`)
     }
 
@@ -223,13 +239,16 @@ export class CalendarService {
       return total + days
     }, 0)
 
-    return {
+    const stats = {
       totalBookings,
       confirmedBookings,
       pendingBookings,
       totalRevenue,
       occupiedDays,
       occupancyRate: totalBookings > 0 ? (confirmedBookings / totalBookings) * 100 : 0
-    }
+    };
+
+    logger.info('Occupancy stats calculated', stats);
+    return stats
   }
 }

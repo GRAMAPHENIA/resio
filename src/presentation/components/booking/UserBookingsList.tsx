@@ -221,10 +221,12 @@ export default function UserBookingsList({ email, userId, showFilters = true }: 
                   {booking.canCompletePayment && (
                     <button
                       onClick={() => {
-                        // TODO: Implement payment completion
-                        console.log('Complete payment for:', booking.id)
+                        // Payment completion will be implemented in Phase 2B
+                        alert('Funcionalidad de completar pago próximamente disponible');
                       }}
                       className="px-4 py-2 bg-yellow-600 text-white hover:bg-yellow-700 transition-colors text-sm"
+                      disabled
+                      title="Próximamente disponible"
                     >
                       Completar Pago
                     </button>
@@ -233,10 +235,12 @@ export default function UserBookingsList({ email, userId, showFilters = true }: 
                   {booking.status.value === 'paid' && (
                     <button
                       onClick={() => {
-                        // TODO: Implement PDF download
-                        console.log('Download PDF for:', booking.id)
+                        // PDF generation will be implemented in Phase 2B
+                        alert('Funcionalidad de descarga de PDF próximamente disponible');
                       }}
                       className="px-4 py-2 bg-green-600 text-white hover:bg-green-700 transition-colors text-sm"
+                      disabled
+                      title="Próximamente disponible"
                     >
                       Descargar PDF
                     </button>

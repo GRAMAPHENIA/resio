@@ -60,8 +60,8 @@ interface NotificationContextType {
 
 export function useNotification(): NotificationContextType {
   const showNotification = (message: string, type: 'success' | 'error' | 'info') => {
-    // Esta función será implementada en el componente padre
-    console.log(`${type}: ${message}`)
+    // This function should be implemented in the parent component
+    // For now, it's a placeholder that does nothing
   }
 
   return {

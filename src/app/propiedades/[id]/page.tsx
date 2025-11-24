@@ -102,11 +102,10 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <BookingFormV2 
                 property={property} 
                 onSuccess={(bookingId) => {
-                  // Redirect to booking success page
                   redirect(`/reservas/exito?booking_id=${bookingId}`)
                 }}
-                onError={(error) => {
-                  console.error('Booking error:', error)
+                onError={() => {
+                  // Error already logged in BookingFormV2
                 }}
               />
             </div>

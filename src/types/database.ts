@@ -31,6 +31,14 @@ export interface Booking {
   updated_at?: string
 }
 
+export interface BookingWithProperty extends Booking {
+  property: {
+    name: string
+    location: string
+    price_per_night: number
+  }
+}
+
 export interface BookingStats {
   property_id: string
   property_name: string

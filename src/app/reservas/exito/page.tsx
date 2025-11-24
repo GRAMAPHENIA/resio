@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { CheckCircle, Calendar, MapPin, Clock, Phone, Mail, Home, Info, Download } from 'lucide-react'
 import { Container } from '@/infrastructure/container/Container'
+import { bookingLogger } from '@/lib/logger'
 
 async function SuccessContent({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined } }) {
   const paymentId = searchParams.payment_id as string
@@ -11,7 +12,6 @@ async function SuccessContent({ searchParams }: { searchParams: { [key: string]:
   let booking = null
   let property = null
 
-  // Usar el ID de reserva si está disponible, sino usar external_reference
   const id = bookingId || externalReference
 
   if (id) {
@@ -23,7 +23,7 @@ async function SuccessContent({ searchParams }: { searchParams: { [key: string]:
       booking = result.booking
       property = result.property
     } catch (error) {
-      console.error('Error fetching booking:', error)
+      bookingLogger.error('Error fetching booking for success page', error)
     }
   }
 

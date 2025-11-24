@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { BookingService } from '@/services/booking.service'
 import { CalendarService } from '@/services/calendar.service'
+import { apiLogger } from '@/lib/logger'
 
 export async function GET(request: NextRequest) {
   try {
@@ -67,7 +68,7 @@ export async function GET(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Debug availability error:', error)
+    apiLogger.error('Debug availability error', error);
     return NextResponse.json(
       { error: 'Error interno del servidor' },
       { status: 500 }
